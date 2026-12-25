@@ -11,8 +11,8 @@ function assertUnique(values: string[], what: string) {
 function check(projects: Project[]) {
   assertUnique(projects.map((p) => p.slug), "project slug");
   for (const { slug, date, components } of projects) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      throw new Error(`${slug}: date must be YYYY-MM-DD, got "${date}"`);
+    if (!/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(date)) {
+      throw new Error(`${slug}: date must be YYYY-MM-DD or YYYY-MM-DDTHH:MM, got "${date}"`);
     }
     assertUnique(components.map((c) => c.id), `component id in ${slug}`);
     assertUnique(components.flatMap((c) => c.meshNames), `mesh name in ${slug}`);
@@ -41,5 +41,5 @@ export function formatDate(iso: string) {
     month: "short",
     year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(iso));
+  }).format(new Date(iso.slice(0, 10)));
 }

@@ -32,24 +32,26 @@ function centerDistance(box: Box3, eye: Vector3) {
  * small ones, and the order flips while they visibly overlap, which reads as
  * popping. For boxes that do not intersect this order is exact, and it only
  * changes at the moment neither box covers the other.
+ *
+ * Boxes that do intersect have no exact order. There the less faded part goes
+ * first: a solid part may always be drawn before the see-through ones, while
+ * the other way round a faded part would cut holes in the lit one.
  */
-export function backToFront(boxes: Box3[], eye: Vector3): number[] {
+export function backToFront(boxes: Box3[], fades: number[], eye: Vector3): number[] {
+  const goesBefore = (a: number, b: number) =>
+    canHide(boxes[b]!, boxes[a]!, eye) &&
+    (!canHide(boxes[a]!, boxes[b]!, eye) || fades[a]! < fades[b]!);
+
   const left = boxes
     .map((_, i) => i)
     .sort((a, b) => centerDistance(boxes[b]!, eye) - centerDistance(boxes[a]!, eye));
   const order: number[] = [];
   while (left.length > 0) {
-    // Next is a part that covers none of the others still waiting. If they
-    // cover each other in a loop, or intersect, fall back to the farthest.
-    const next = left.findIndex((a) =>
-      left.every(
-        (b) =>
-          a === b ||
-          !canHide(boxes[a]!, boxes[b]!, eye) ||
-          canHide(boxes[b]!, boxes[a]!, eye),
-      ),
-    );
-    order.push(...left.splice(Math.max(next, 0), 1));
+    // Next is the farthest part that no other has to go before. If they wait
+    // for each other in a loop, take the least faded.
+    let next = left.findIndex((a) => !left.some((b) => goesBefore(b, a)));
+    if (next < 0) next = left.indexOf(left.reduce((a, b) => (fades[b]! < fades[a]! ? b : a)));
+    order.push(...left.splice(next, 1));
   }
   return order;
 }

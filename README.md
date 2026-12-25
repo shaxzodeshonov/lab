@@ -66,7 +66,7 @@ const project: Project = {
   name: "Plant Monitor",
   summary: "Measures soil moisture and reports it over Wi-Fi.",
   status: "building", // "concept", "building" or "built"
-  date: "2027-02-14", // projects are numbered in date order
+  date: "2027-02-14", // numbered in date order; for a second one that day, add a time: "2027-02-14T15:00"
   model: { type: "glb", src: "/models/plant-monitor.glb" },
   components: [
     {

@@ -21,7 +21,7 @@ export type Project = {
   name: string;
   summary: string;
   status: ProjectStatus;
-  /** ISO date, YYYY-MM-DD. Projects are numbered in date order. */
+  /** YYYY-MM-DD. Projects are numbered in date order; add THH:MM to order two from one day. */
   date: string;
   model: ProjectModel;
   components: Component[];

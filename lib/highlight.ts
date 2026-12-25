@@ -324,7 +324,12 @@ export class Highlighter {
   /** Call once per drawn frame, before rendering. */
   sort(eye: THREE.Vector3) {
     const inOrder = (parts: Part[]) =>
-      backToFront(parts.map((part) => part.box), eye).map((i) => parts[i]!);
+      backToFront(
+        parts.map((part) => part.box),
+        // See-through parts are never solid, so they go after all others.
+        parts.map((part) => (part.materials.some((m) => m.clear) ? 2 : part.fade)),
+        eye,
+      ).map((i) => parts[i]!);
     const order = [
       ...inOrder(this.parts.filter((part) => !part.enclosure)),
       // Enclosures wrap the other parts, so they always go last.
