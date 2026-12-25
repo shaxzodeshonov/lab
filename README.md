@@ -122,7 +122,7 @@ Write a React Three Fiber component as the default export of `models/<key>.tsx`,
 
 - `lib/highlight.ts` takes any loaded model, groups its meshes by component, and copies the materials of each component. It fades and lights those copies, never the originals.
 - `lib/draw-order.ts` sorts the parts from back to front, so see-through parts blend in the right order.
-- A part that surrounds most of the others counts as an enclosure. The pointer reaches through it to the parts inside.
+- A part that surrounds most of the others counts as an enclosure, and so does a see-through part with something inside. The pointer reaches through it to the parts inside.
 - `components/project-view.tsx` holds what is hovered, focused and locked. The list and the model both read from it.
 
 ## Deploy to lab.shxzd.dev

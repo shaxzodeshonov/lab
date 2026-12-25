@@ -235,14 +235,15 @@ export class Highlighter {
     return part;
   }
 
-  /** A part that contains most of the others, such as a case. */
+  /** A part that contains most of the others, such as a case, or a clear part with something in it. */
   private findEnclosures() {
     const named = this.parts.filter((part) => part.id);
     const center = new THREE.Vector3();
     for (const part of named) {
       const others = named.filter((other) => other !== part);
       const inside = others.filter((other) => part.box.containsPoint(other.box.getCenter(center)));
-      part.enclosure = others.length > 1 && inside.length > others.length / 2;
+      const clear = part.materials.some((m) => m.clear);
+      part.enclosure = others.length > 1 && inside.length > (clear ? 0 : others.length / 2);
     }
   }
 
@@ -322,11 +323,12 @@ export class Highlighter {
 
   /** Call once per drawn frame, before rendering. */
   sort(eye: THREE.Vector3) {
-    const contents = this.parts.filter((part) => !part.enclosure);
+    const inOrder = (parts: Part[]) =>
+      backToFront(parts.map((part) => part.box), eye).map((i) => parts[i]!);
     const order = [
-      ...backToFront(contents.map((part) => part.box), eye).map((i) => contents[i]!),
-      // Enclosures wrap everything else, so they always go last.
-      ...this.parts.filter((part) => part.enclosure),
+      ...inOrder(this.parts.filter((part) => !part.enclosure)),
+      // Enclosures wrap the other parts, so they always go last.
+      ...inOrder(this.parts.filter((part) => part.enclosure)),
     ];
     order.forEach((part, rank) => {
       const base = FIRST_RENDER_ORDER + 1 + rank * 3;
